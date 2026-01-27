@@ -7,7 +7,8 @@ async function ensureFile(path) {
   try {
     await fs.access(path);
   } catch {
-    await fs.writeFile(path, "{}");
+    const data = { version: "1.0", entries: {} };
+    await fs.writeFile(path, JSON.stringify(data, null, 2));
   }
 }
 
@@ -18,30 +19,31 @@ export async function addEntry(serviceId, basePhrase, url) {
   try {
     data = JSON.parse(await fs.readFile(path, "utf8"));
   } catch {
-    data = {};
+    data = { version: "1.0", entries: {} };
   }
-  data[serviceId] = { basePhrase, url };
+
+  data.entries[serviceId] = { basePhrase, url };
 
   await fs.writeFile(path, JSON.stringify(data, null, 2));
-  return "200";
+  return true;
 }
 
 export async function getEntry(serviceId) {
   await ensureFile(path);
 
   const data = JSON.parse(await fs.readFile(path, "utf8"));
-  return data[serviceId] ?? "Key not found";
+  return data.entries[serviceId] ?? null;
 }
 
 export async function removeEntry(serviceId) {
   await ensureFile(path);
   const data = JSON.parse(await fs.readFile(path, "utf8"));
 
-  delete data[serviceId];
+  delete data.entries[serviceId];
   await fs.writeFile(path, JSON.stringify(data, null, 2));
 }
 
 export async function listEntries() {
   await ensureFile(path);
-  return JSON.parse(await fs.readFile(path, "utf8"));
+  return JSON.parse(await fs.readFile(path, "utf8")).entries;
 }
