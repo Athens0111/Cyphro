@@ -142,7 +142,7 @@ function enforcePolicy(password, config) {
 }
 
 // Password generation function
-export async function generatePassword(
+export function generatePassword(
   basePhrase,
   seed,
   config,

@@ -32,7 +32,7 @@ export async function getEntry(serviceId) {
   await ensureFile(path);
 
   const data = JSON.parse(await fs.readFile(path, "utf8"));
-  return data.entries[serviceId] ?? null;
+  return data.entries?.[serviceId] ?? null;
 }
 
 export async function removeEntry(serviceId) {
